@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>KiT Piso Wifi</title>
+    <link rel="icon" href="/template/files/logo.PNG?v=1744301911" />
+    <link href="admin/assets/js/toastr/toastr.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="/portal/assets/css/chat.css?v=1744301911">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <script src="portal/assets/js/qrcode.min.js"></script>
+    
+    <!-- WiFi5 Soft Portal Design Styles -->
+    <style>
+        :root {
+            --dark-bg: #121212;
+            --card-bg: #1E1E1E;
+            --border: #2D2D2D;
+            --text-primary: #FFFFFF;
+            --text-secondary: #888888;
+            --accent-gold: #FFD700;
+            --accent-purple: #9C27B0;
+            --accent-blue: #4D90FE;
+            --accent-red: #FF5252;
+            --accent-green: #4CAF50;
+            --accent-orange: #FF8F00;
+        }
+        
+        body.dark-mode {
+            background-color: var(--dark-bg) !important;
+            color: var(--text-primary) !important;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        
+        .wifi5-soft-container {
+            max-width: 550px;
+            margin: 0 auto;
+            padding: 12px;
+            background-color: var(--dark-bg);
+        }
+        
+        /* Top Bar */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: #161616;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+        }
+        .logo {
+            height: 28px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo img {
+            height: 22px;
+            border-radius: 4px;
+        }
+        .logo-text {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--accent-gold);
+        }
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .android-icon {
+            width: 24px;
+            height: 24px;
+            background: #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #66CCFF;
+        }
+        .balance-display {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--accent-gold);
+        }
+        .menu-icon {
+            width: 24px;
+            height: 24px;
+            background: #2D2D2D;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .menu-icon::after {
+            content: "⋮";
+            font-size: 1.1rem;
+        }
+        
+        /* Status Section */
+        .status-section {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-title::before {
+            content: "";
+            display: inline-block;
+            width: 6px;
+            height: 16px;
+            background: var(--accent-purple);
+            border-radius: 2px;
+        }
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        .status-header span:first-child {
+            font-size: 1.1rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .status-header span:first-child::before {
+            content: "";
+            display: inline-block;
+            width: 6px;
+            height: 16px;
+            background: var(--accent-red);
+            border-radius: 2px;
+        }
+        .status-value {
+            color: var(--accent-red);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .status-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-top: 15px;
+            gap: 15px;
+        }
+        .timer-container {
+            flex: 1;
+            text-align: left;
+        }
+        .timer-display {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: var(--accent-green);
+            margin: 0;
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 0 10px rgba(76, 175, 80, 0.7);
+        }
+        .duration-label {
+            text-align: left;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+        .buttons-container {
+            flex: -1;
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+        }
+        .btn-connect, .btn-voucher {
+            width: 100%;
+            max-width: 180px;
+            padding: 12px 8px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .btn-connect {
+            background: linear-gradient(to bottom, #FFD700, #FFA726);
+            color: #000;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-connect:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.4);
+        }
+        .btn-connect:active {
+            transform: translateY(1px);
+        }
+        .btn-connect::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 70%);
+            transform: scale(0);
+            transition: transform 0.5s ease-out;
+            z-index: 0;
+        }
+        .btn-connect:hover::after {
+            transform: scale(1);
+        }
+        .btn-voucher {
+            background: linear-gradient(to bottom, #9C27B0, #7B1FA2);
+            color: white;
+        }
+        .btn-voucher:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.4);
+            background: linear-gradient(to bottom, #AB47BC, #8E24AA);
+        }
+        .btn-voucher:active {
+            transform: translateY(1px);
+        }
+        .reserve-duration {
+            text-align: right;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+        
+        /* Balance Section */
+        .balance-section {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        .balance-section .status-header span:first-child::before {
+            background: var(--accent-gold);
+        }
+        .balance-amount {
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: var(--accent-gold);
+            margin-bottom: 5px;
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        .balance-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        .vendo-selector {
+            background: #2D2D2D;
+            color: white;
+            border: 1px solid #444;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+            width: 100%;
+            max-width: 200px;
+            margin: 0 auto;
+            font-weight: 500;
+        }
+        .btn-insert-coin {
+            width: 100%;
+            max-width: 200px;
+            margin: 0 auto;
+            padding: 14px 10px;
+            background: linear-gradient(to bottom, #FFA726, #FF8F00);
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: all 0.2s;
+        }
+        .btn-insert-coin:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.4);
+            background: linear-gradient(to bottom, #FFB74D, #FF9800);
+        }
+        .btn-insert-coin:active {
+            transform: translateY(1px);
+        }
+        .btn-insert-coin::before {
+            content: "💰";
+            font-size: 1.4rem;
+        }
+        
+        /* Voucher Input Section */
+        .voucher-section {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        .voucher-section .section-title::before {
+            background: var(--accent-purple);
+        }
+        .voucher-input-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        #v_code {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #252525;
+            color: white;
+            font-size: 1rem;
+            font-weight: 500;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        #v_code:focus {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 2px rgba(156, 39, 176, 0.3);
+        }
+        #v_code::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+        #submit {
+            padding: 12px 20px;
+            background: linear-gradient(to bottom, #9C27B0, #7B1FA2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.3);
+        }
+        #submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 8px rgba(0,0,0,0.4);
+            background: linear-gradient(to bottom, #AB47BC, #8E24AA);
+        }
+        #submit:active {
+            transform: translateY(1px);
+        }
+        
+        /* Client Info */
+        .client-info {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            margin-bottom: 16px;
+        }
+        .client-info .section-title::before {
+            background: var(--accent-blue);
+        }
+        .connection-status {
+            color: var(--accent-green);
+            font-weight: bold;
+        }
+        .client-details {
+            margin-top: 8px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        .client-details span {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+        
+        /* Chat Button - Floating */
+        .chat-button {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2196F3, #1565C0);
+            color: white;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+        .chat-button:hover {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+        }
+        .chat-button:active {
+            transform: scale(0.95);
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 80px; /* Space for chat button */
+        }
+        .footer a {
+            color: var(--accent-purple);
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Modals - Updated to match design */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+        
+        .modal-dialog {
+            background: var(--card-bg);
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+            transform: translateY(30px);
+            opacity: 0;
+            transition: all 0.3s ease-out;
+        }
+        
+        .modal.active .modal-dialog {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .modal .header {
+            background: linear-gradient(to right, var(--accent-purple), #6A1B9A);
+            color: white;
+            padding: 15px 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+        .modal hr {
+            border-color: var(--border);
+            margin: 10px 0;
+        }
+        .modal .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-width: 80px;
+        }
+        .modal .btn-secondary {
+            background: #555;
+            color: white;
+        }
+        .modal .btn-secondary:hover {
+            background: #666;
+        }
+        .modal .btn-primary {
+            background: var(--accent-purple);
+            color: white;
+        }
+        .modal .btn-primary:hover {
+            background: #8E24AA;
+        }
+        .modal .close {
+            background: #444 !important;
+        }
+        .modal .close:hover {
+            background: #555 !important;
+        }
+        .modal .btn-flex {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            width: 100%;
+        }
+        .modal .btn-group-footer {
+            padding: 15px;
+            text-align: center;
+        }
+        #icmodal .header {
+            background: linear-gradient(to right, var(--accent-orange), #E65100);
+        }
+        #wrmodal .header {
+            background: linear-gradient(to right, var(--accent-blue), #0D47A1);
+        }
+        #pointsmodal .header {
+            background: linear-gradient(to right, var(--accent-gold), #B76D00);
+            color: #000;
+        }
+        #qrmodal .header {
+            background: linear-gradient(to right, #43A047, #1B5E20);
+        }
+        #announcement_modal .header {
+            background: linear-gradient(to right, #26A69A, #004D40);
+        }
+        #svmodal .header {
+            background: linear-gradient(to right, #5C6BC0, #303F9F);
+        }
+        
+        /* Wifi Rates Table - From first code */
+        #ratesBody table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+        #ratesBody td {
+            padding: 12px 15px; /* Updated from first code */
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1); /* Updated from first code */
+            text-align: center;
+        }
+        #ratesBody tr:last-child td {
+            border-bottom: none;
+        }
+        #ratesBody td:first-child {
+            color: var(--accent-gold);
+            font-weight: bold;
+        }
+        #ratesBody td:nth-child(2) {
+            color: var(--accent-green);
+            font-weight: bold;
+        }
+        /* Table hover effect from first code */
+        #ratesBody tbody tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        /* Table header from first code */
+        #ratesBody thead {
+            background: rgba(67, 97, 238, 0.2);
+        }
+        
+        /* Points Modal Buttons */
+        .redeempoints {
+            display: block;
+            width: 90%;
+            margin: 8px auto;
+            padding: 10px;
+            border-radius: 8px;
+            background: linear-gradient(to right, #2D2D2D, #3D3D3D);
+            color: white;
+            border: 1px solid #444;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        .redeempoints:hover {
+            background: linear-gradient(to right, #3D3D3D, #4D4D4D);
+            transform: translateX(5px);
+        }
+        .redeempoints b {
+            color: var(--accent-gold);
+        }
+        
+        /* QR Code Styling */
+        .qrcode-wrapper {
+            display: flex;
+            justify-content: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            margin: 15px 0;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+        }
+        
+        /* Announcement styling */
+        .announcement {
+            padding: 0 15px;
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
+        .announcement p {
+            margin: 8px 0;
+        }
+        
+        /* Vendo Selector Buttons */
+        .selectVendo {
+            display: block;
+            width: 90%;
+            margin: 8px auto;
+            padding: 12px;
+            background: linear-gradient(to right, var(--accent-blue), #1565C0);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .selectVendo:hover {
+            transform: scale(1.03);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 480px) {
+            .wifi5-soft-container {
+                padding: 8px;
+            }
+            .top-bar {
+                padding: 8px 12px;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .top-bar-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .timer-display {
+                font-size: 1.8rem;
+            }
+            .btn-connect, .btn-voucher {
+                padding: 10px 5px;
+                max-width: 100%;
+            }
+            .status-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .buttons-container {
+                align-items: flex-start;
+                width: 100%;
+                margin-top: 15px;
+            }
+            .btn-connect, .btn-voucher {
+                width: 100%;
+                max-width: 100%;
+            }
+            .modal-dialog {
+                width: 95%;
+                margin: 20px;
+            }
+            .voucher-input-group {
+                flex-direction: column;
+            }
+            #submit {
+                width: 100%;
+            }
+            /* Table responsive from first code */
+            #ratesBody table {
+                font-size: 0.9rem;
+            }
+            #ratesBody td {
+                padding: 8px 10px;
+            }
+        }
+        
+        /* Animation for coin insertion */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .pulse {
+            animation: pulse 0.5s;
+        }
+        
+        /* Toast notification styling */
+        #toast-container {
+            top: 70px !important;
+            right: 15px !important;
+            max-width: 350px;
+        }
+        .toast {
+            background-color: var(--card-bg) !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 8px !important;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4) !important;
+            color: var(--text-primary) !important;
+        }
+        .toast-success {
+            border-left: 4px solid var(--accent-green) !important;
+        }
+        .toast-error {
+            border-left: 4px solid var(--accent-red) !important;
+        }
+        .toast-info {
+            border-left: 4px solid var(--accent-blue) !important;
+        }
+        .toast-warning {
+            border-left: 4px solid var(--accent-orange) !important;
+        }
+    </style>
+</head>
+
+<body id="body" class="dark-mode">
+    <div class="wifi5-soft-container">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="logo">
+                <img src="gg.png" alt="KiT Piso Wifi">
+                <div class="logo-text">GTE WIRELESS TECHNOLOGIES</div>
+            </div>
+            <div class="top-bar-right">
+                <div class="android-icon">K</div>
+                <div class="balance-display">₱ <span id="coins">0.00</span></div>
+                <div class="menu-icon" id="menuBtn"></div>
+            </div>
+        </div>
+
+        <!-- Status Section -->
+        <div class="status-section">
+            <div class="status-header">
+                <span>Status</span>
+                <span class="status-value" id="status">Disconnected</span>
+            </div>
+            <div class="status-content">
+                <div class="timer-container">
+                    <div class="timer-display">
+                        <!-- Timer from first code with individual hour/minute/second IDs -->
+                        <span id="hours">00</span>:<span id="minutes">00</span>:<span id="seconds">00</span>
+                    </div>
+                    <div class="duration-label">Current Duration</div>
+                </div>
+                <div class="buttons-container">
+                    <button type="button" class="btn-connect" id="insertBtn">
+                        <!-- SVG icon from first code -->
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M0 3a2 2 0 0 1 2-2h13.5a.5.5 0 0 1 0 1H15v2a1 1 0 0 1 1 1v8.5a1.5 1.5 0 0 1-1.5 1.5h-12A2.5 2.5 0 0 1 0 12.5V3zm1 1.732V12.5A1.5 1.5 0 0 0 2.5 14h12a.5.5 0 0 0 .5-.5V5H2a1.99 1.99 0 0 1-1-.268zM1 3a1 1 0 0 0 1 1h12V2H2a1 1 0 0 0-1 1z"/>
+                        </svg>
+                        Insert Coin
+                    </button>
+                    <button type="button" class="btn-voucher" id="ratesBtn">
+                        <!-- SVG icon from first code -->
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4zm2-1a1 1 0 0 0-1 1v1h14V4a1 1 0 0 0-1-1H2zm13 4H1v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7z"/>
+                            <path d="M7 5.5a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1z"/>
+                        </svg>
+                        Wifi Rates
+                    </button>
+                    <div class="reserve-duration">Reserve Duration 00:00:00</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Balance Section -->
+        <div class="balance-section">
+            <div class="status-header">
+                <span>Balance</span>
+                <span class="status-value">₱<span id="coins_balance">0.00</span></span>
+            </div>
+            <div class="status-content" style="align-items: center;">
+                <div class="timer-container">
+                    <div class="balance-amount">
+                        ₱<span id="coins_main">0.00</span>
+                    </div>
+                    <div class="balance-label">Available Balance</div>
+                </div>
+                <div class="buttons-container">
+                    <select class="vendo-selector" id="vendoSelector">
+                        <option value="17">TODAVENDO</option>
+                    </select>
+                    <button type="button" class="btn-insert-coin" id="insertCoinMain">INSERT COIN</button>
+                    <div class="reserve-duration">Reserve Balance ₱0.00</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Voucher Input Section -->
+        <div class="voucher-section">
+            <div class="section-title">Voucher Code</div>
+            <div class="voucher-input-group">
+                <input type="text" id="v_code" value="" placeholder="Enter voucher code..." />
+                <button type="button" id="submit" class="submit">Submit</button>
+            </div>
+        </div>
+
+        <!-- Client Info -->
+        <div class="client-info">
+            <div class="section-title">Client Info</div>
+            <div>Internet Status: <span class="connection-status">Connected</span></div>
+            <div class="client-details">
+                <div>MAC: <span id="mac">4C:44:5B:7D:27:6F</span></div>
+                <div>IP: <span id="ip">10.0.100.175</span></div>
+                <div>Voucher: <span id="voucher">E0AD4730C3FA</span></div>
+                <div>Points: <span id="points">0</span></div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <b>Powered by: <a href="https://kitricks.net" target="_blank">KiTricks.net</a>. © All rights reserved 2023</b>
+        </div>
+    </div>
+
+    <!-- Hidden Elements from Original Portal -->
+    <div class="banner" style="display: none;">
+        <img id="image" src="template/banner/banner.png" height="250" width="500">
+    </div>
+    <div class="scroll-left" style="display: none;">
+        <span id="slidingtext">KUNG WALA NA SYAY TIME NIMO HULUGI OG SINGKO!</span>
+    </div>
+    
+    <!-- Chatbox - Hidden by default, opened by floating button -->
+    <div class="chatbox" id="chatbox" style="display: none;">
+        <div class="chatbox__support">
+            <div class="chatbox__header">
+                <div class="chatbox__content--header">
+                    <h4 class="chatbox__heading--header">Chat Admin</h4>
+                </div>
+            </div>
+            <div class="chatbox__messages">
+                <div id="chatMsg"></div>
+            </div>
+            <div class="chatbox__footer">
+                <span class="textarea" id="userMsg" role="textbox" contenteditable></span>
+                <button id="sendMsg" type="submit" class="send_message btn-primary d-none">Send</button>
+            </div>
+        </div>
+        <div class="chatbox__button">
+            <button id="chatbutton">button</button>
+        </div>
+    </div>
+    
+    <!-- Floating Chat Button -->
+    <button class="chat-button" id="openChatBtn">
+        💬
+    </button>
+    
+    <!-- Modals -->
+    <div class="modal" id="icmodal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="header">Please Insert Coin</div>
+            <div class="progress-bar"><span></span></div>
+            <hr>
+            <div id="insBody">
+                <br>
+                <li><b>Amount: </b><span id="totalCoin">₱ 0</span>.00</li>
+                <li><b>Time: </b><span id="totalTime">--:--</span></li>
+                <br>
+            </div>
+            <hr>
+            <br>
+            <div class="btn-group-footer">
+                <div class="btn-flex">
+                    <button class="close btn btn-secondary">Cancel</button>
+                    <button id="donepaying" class="btn btn-primary d-none">Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="announcement_modal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="header">Announcement</div>
+            <hr>
+            <div class="announcement">
+                <br>
+                <p>1. Found at portal template</p>
+                <p>2. Enable/Disable at portal settings</p>                
+                <br>
+            </div>
+            <hr>
+            <br>
+            <div class="text-left custom-control">
+                <input class="custom-control-input" type="checkbox" id="dontshow">
+                <label class="custom-control-label" for="dontshow">Don't show this again</label>
+            </div>
+            <br>
+            <div class="btn-group-footer">
+                <div class="btn-flex">
+                    <button class="close btn btn-secondary">Okay</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="svmodal">
+        <div class="modal-dialog">
+            <div class="header">Choose Your Location</div>
+            <hr>
+            <div id="selectVendo">
+                <button class="close btn btn-primary selectVendo" data-id="17">TODAVENDO</button>
+            </div>
+            <hr>
+            <button class="close btn btn-secondary">Close</button>
+        </div>
+    </div>
+    
+    <!-- Wifi Rates Modal - Complete modal from first code -->
+    <div class="modal" id="wrmodal">
+        <div class="modal-dialog">
+            <div class="header">Wifi Rates</div>
+            <div id="ratesBody">
+                <hr>
+                <br>
+                <!-- Complete table structure from first code -->
+                <table>
+                    <thead>
+                        <tr>
+                            <td>Amount</td>
+                            <td>Time</td>
+                            <td>Expiry</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>₱ 1</td>
+                            <td><b>10</b> Minutes</td>
+                            <td>N/A</td>
+                        </tr>
+                        <tr>
+                            <td>₱ 5</td>
+                            <td><b>1</b> Hour</td>
+                            <td>N/A</td>
+                        </tr>
+                        <tr>
+                            <td>₱ 10</td>
+                            <td><b>3</b> Hours</td>
+                            <td>N/A</td>
+                        </tr>
+                        <tr>
+                            <td>₱ 30</td>
+                            <td><b>1</b> Day</td>
+                            <td>N/A</td>
+                        </tr>
+                        <tr>
+                            <td>₱ 200</td>
+                            <td><b>30</b> Days</td>
+                            <td><b>60</b>d. <b>1</b>min.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <br>
+                <!-- Close button from first code -->
+                <div style="text-align: center; padding: 20px;">
+                    <button class="close btn btn-secondary">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Points Modal - Buttons from first code -->
+    <div class="modal" id="pointsmodal">
+        <div class="modal-dialog">
+            <div class="header">Redeem Points</div>
+            <hr>
+            <!-- Points buttons from first code -->
+            <button class="close btn btn-primary redeempoints" data-id="1">
+                (10) <b>12</b> Minutes 
+            </button>
+            <button class="close btn btn-primary redeempoints" data-id="2">
+                (50) <b>1</b>hr. <b>30</b>min. 
+            </button>
+            <button class="close btn btn-primary redeempoints" data-id="3">
+                (100) <b>4</b> Hours 
+            </button>
+            <button class="close btn btn-primary redeempoints" data-id="4">
+                (200) <b>10</b> Hours 
+            </button>
+            <button class="close btn btn-primary redeempoints" data-id="5">
+                (300) <b>1</b> Day 
+            </button>
+            <hr>
+            <button class="close btn btn-secondary">Close</button>
+        </div>
+    </div>
+    
+    <div class="modal" id="qrmodal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="header">QR Code</div>
+            <div id="qrBody">
+                <hr>
+                <p>Present this QR code to the vendo owner</p>
+                <div id="qrcode" class="qrcode-wrapper"></div>
+                <br />
+                <p>Once your request has been approved you will be automatically logged in.</p>
+                <hr>
+                <br>
+                <div class="btn-footer">
+                    <button class="close btn btn-secondary">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+     <!-- Scripts -->
+    <script src="admin/assets/js/adminlte/jquery.min.js"></script>
+    <script src="admin/assets/js/toastr/toastr.min.js"></script>
+    <script type="application/javascript">
+        // Variables from first code
+        var timeleft = 300;
+        var timetotal = 300;
+        var station = 1;
+        var _status = 0;
+        var announcement_modal = 0;
+        var insertcoinbg_mp3 = "/template/files/insertcoinbg.MP3?v=1757054781";
+        var coinCount_mp3 = "/template/files/coincount.MP3?v=1763027722";
+        var hs_address = "10.0.0.1";
+        
+        // Initialize QR Code (if needed)
+        if (document.getElementById('qrcode')) {
+            new QRCode(document.getElementById("qrcode"), {
+                text: "https://kitricks.net",
+                width: 128,
+                height: 128
+            });
+        }
+        
+        // Simple Modal functionality - Fixed version
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // Function to open modal - SIMPLIFIED VERSION
+            function openModal(modalId) {
+                const modal = document.getElementById(modalId);
+                if (modal) {
+                    modal.classList.add('active');
+                    modal.style.display = 'flex';
+                    // Force reflow
+                    modal.offsetHeight;
+                    modal.style.opacity = '1';
+                }
+            }
+            
+            // Function to close modal - SIMPLIFIED VERSION
+            function closeModal(modal) {
+                if (modal) {
+                    modal.classList.remove('active');
+                    modal.style.opacity = '0';
+                    setTimeout(() => {
+                        modal.style.display = 'none';
+                    }, 300);
+                }
+            }
+            
+            // Close modals when clicking on close buttons
+            document.querySelectorAll('.close').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const modal = this.closest('.modal');
+                    if (modal) {
+                        closeModal(modal);
+                    }
+                });
+            });
+            
+            // Close modals when clicking outside
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        closeModal(this);
+                    }
+                });
+            });
+            
+            // FIXED: WiFi Rates button click handler - SIMPLE DIRECT APPROACH
+            const ratesBtn = document.getElementById('ratesBtn');
+            if (ratesBtn) {
+                ratesBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    console.log('WiFi Rates button clicked'); // Debug log
+                    
+                    // Direct approach to open the modal
+                    const wrmodal = document.getElementById('wrmodal');
+                    if (wrmodal) {
+                        wrmodal.style.display = 'flex';
+                        // Force reflow
+                        wrmodal.offsetHeight;
+                        wrmodal.style.opacity = '1';
+                        wrmodal.classList.add('active');
+                        
+                        toastr.success('WiFi Rates opened', 'Rates');
+                    } else {
+                        console.error('WiFi Rates modal not found!');
+                        toastr.error('WiFi Rates modal not found!', 'Error');
+                    }
+                });
+            } else {
+                console.error('WiFi Rates button not found!');
+            }
+            
+            // Insert Coin button click handler
+            const insertBtn = document.getElementById('insertBtn');
+            if (insertBtn) {
+                insertBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const icmodal = document.getElementById('icmodal');
+                    if (icmodal) {
+                        icmodal.style.display = 'flex';
+                        icmodal.offsetHeight;
+                        icmodal.style.opacity = '1';
+                        icmodal.classList.add('active');
+                        toastr.success('Insert coin modal opened', 'Ready to Add Time');
+                    }
+                });
+            }
+            
+            // Insert Coin Main button also triggers the insert coin modal
+            const insertCoinMain = document.getElementById('insertCoinMain');
+            if (insertCoinMain) {
+                insertCoinMain.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const icmodal = document.getElementById('icmodal');
+                    if (icmodal) {
+                        icmodal.style.display = 'flex';
+                        icmodal.offsetHeight;
+                        icmodal.style.opacity = '1';
+                        icmodal.classList.add('active');
+                    }
+                });
+            }
+            
+            // Chat toggle from first code
+            const chatButton = document.getElementById('chatbutton');
+            const chatSupport = document.querySelector('.chatbox__support');
+            
+            if (chatButton && chatSupport) {
+                chatButton.addEventListener('click', function() {
+                    chatSupport.classList.toggle('chatbox--active');
+                });
+            }
+            
+            // Make status clickable to toggle between connected/disconnected from first code
+            const statusElement = document.getElementById('status');
+            if (statusElement) {
+                statusElement.addEventListener('click', function() {
+                    if (this.textContent.trim().toLowerCase().includes('disconnected')) {
+                        // Change to connected (GREEN)
+                        this.textContent = 'Connected';
+                        this.style.color = '#06d6a0';
+                        const connectionStatus = document.querySelector('.connection-status');
+                        if (connectionStatus) {
+                            connectionStatus.textContent = 'Connected';
+                            connectionStatus.style.color = '#06d6a0';
+                        }
+                    } else {
+                        // Change to disconnected (RED)
+                        this.textContent = 'Disconnected';
+                        this.style.color = '#ef476f';
+                        const connectionStatus = document.querySelector('.connection-status');
+                        if (connectionStatus) {
+                            connectionStatus.textContent = 'Disconnected';
+                            connectionStatus.style.color = '#ef476f';
+                        }
+                    }
+                });
+            }
+            
+            // Timer update function from first code
+            function updateTimer() {
+                // Get current time values
+                const hours = document.getElementById('hours');
+                const minutes = document.getElementById('minutes');
+                const seconds = document.getElementById('seconds');
+                
+                // If elements exist, start timer
+                if (hours && minutes && seconds) {
+                    let totalSeconds = 3600; // Start with 1 hour
+                    
+                    // Update every second
+                    const timerInterval = setInterval(() => {
+                        if (totalSeconds <= 0) {
+                            clearInterval(timerInterval);
+                            // Time's up - disconnected
+                            if (statusElement) {
+                                statusElement.textContent = 'Disconnected';
+                                statusElement.style.color = '#ef476f';
+                                const connectionStatus = document.querySelector('.connection-status');
+                                if (connectionStatus) {
+                                    connectionStatus.textContent = 'Disconnected';
+                                    connectionStatus.style.color = '#ef476f';
+                                }
+                            }
+                            return;
+                        }
+                        
+                        totalSeconds--;
+                        
+                        const hrs = Math.floor(totalSeconds / 3600);
+                        const mins = Math.floor((totalSeconds % 3600) / 60);
+                        const secs = totalSeconds % 60;
+                        
+                        // Update individual timer elements from first code
+                        hours.textContent = hrs.toString().padStart(2, '0');
+                        minutes.textContent = mins.toString().padStart(2, '0');
+                        seconds.textContent = secs.toString().padStart(2, '0');
+                        
+                        // Update status when time is running
+                        if (totalSeconds > 0 && statusElement && statusElement.textContent === 'Disconnected') {
+                            statusElement.textContent = 'Connected';
+                            statusElement.style.color = '#06d6a0';
+                            const connectionStatus = document.querySelector('.connection-status');
+                            if (connectionStatus) {
+                                connectionStatus.textContent = 'Connected';
+                                connectionStatus.style.color = '#06d6a0';
+                            }
+                        }
+                    }, 1000);
+                }
+            }
+            
+            // Start the timer
+            updateTimer();
+            
+            // Coin update simulation from first code
+            let coins = 0;
+            const coinInterval = setInterval(() => {
+                // Simulate coin increment
+                coins += Math.random() * 5;
+                const displayCoins = coins.toFixed(2);
+                
+                // Update all coin displays from first code
+                const coinElements = document.querySelectorAll('#coins, #coins_balance, #coins_main');
+                coinElements.forEach(element => {
+                    if (element) {
+                        element.textContent = displayCoins;
+                        element.classList.add('pulse');
+                        setTimeout(() => {
+                            element.classList.remove('pulse');
+                        }, 500);
+                    }
+                });
+            }, 5000); // Update every 5 seconds
+            
+            // Points update from first code
+            function updatePoints() {
+                const pointsElement = document.getElementById('points');
+                if (pointsElement) {
+                    // Simulate points accumulation
+                    let points = parseInt(pointsElement.textContent) || 0;
+                    points += Math.floor(Math.random() * 10);
+                    
+                    // Update points display
+                    pointsElement.textContent = points;
+                    
+                    // Update every 10 seconds
+                    setTimeout(updatePoints, 10000);
+                }
+            }
+            
+            // Start points update
+            updatePoints();
+            
+            // Voucher submit button from first code
+            const submitBtn = document.getElementById('submit');
+            const vCodeInput = document.getElementById('v_code');
+            
+            if (submitBtn && vCodeInput) {
+                submitBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const vCode = vCodeInput.value.trim();
+                    if (vCode) {
+                        toastr.success('Voucher code submitted: ' + vCode, 'Success');
+                        vCodeInput.value = '';
+                        
+                        // Simulate adding time from voucher
+                        addTimeFromVoucher();
+                    } else {
+                        toastr.warning('Please enter a voucher code', 'Warning');
+                    }
+                });
+                
+                // Allow Enter key to submit
+                vCodeInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        submitBtn.click();
+                    }
+                });
+            }
+            
+            // Function to add time from voucher
+            function addTimeFromVoucher() {
+                // Simulate adding 30 minutes from voucher
+                const hours = document.getElementById('hours');
+                const minutes = document.getElementById('minutes');
+                const seconds = document.getElementById('seconds');
+                
+                if (hours && minutes && seconds) {
+                    const currentHours = parseInt(hours.textContent) || 0;
+                    const currentMinutes = parseInt(minutes.textContent) || 0;
+                    const currentSeconds = parseInt(seconds.textContent) || 0;
+                    
+                    let totalSeconds = currentHours * 3600 + currentMinutes * 60 + currentSeconds;
+                    totalSeconds += 1800; // Add 30 minutes
+                    
+                    // Update timer
+                    const hrs = Math.floor(totalSeconds / 3600);
+                    const mins = Math.floor((totalSeconds % 3600) / 60);
+                    const secs = totalSeconds % 60;
+                    
+                    hours.textContent = hrs.toString().padStart(2, '0');
+                    minutes.textContent = mins.toString().padStart(2, '0');
+                    seconds.textContent = secs.toString().padStart(2, '0');
+                    
+                    // Update status to connected
+                    if (statusElement) {
+                        statusElement.textContent = 'Connected';
+                        statusElement.style.color = '#06d6a0';
+                        const connectionStatus = document.querySelector('.connection-status');
+                        if (connectionStatus) {
+                            connectionStatus.textContent = 'Connected';
+                            connectionStatus.style.color = '#06d6a0';
+                        }
+                    }
+                }
+            }
+            
+            // Menu button functionality
+            const menuBtn = document.getElementById('menuBtn');
+            if (menuBtn) {
+                menuBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    toastr.info('Menu options will appear here', 'Menu');
+                });
+            }
+            
+            // Redeem points function from first code
+            document.querySelectorAll('.redeempoints').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const pointsCost = this.textContent.match(/\((\d+)\)/)[1];
+                    toastr.success(`Redeemed ${pointsCost} points for time!`, 'Points Redeemed');
+                    const pointsmodal = document.getElementById('pointsmodal');
+                    if (pointsmodal) {
+                        closeModal(pointsmodal);
+                    }
+                });
+            });
+            
+            // Don't show announcement again from first code
+            const dontShowCheckbox = document.getElementById('dontshow');
+            if (dontShowCheckbox) {
+                dontShowCheckbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        localStorage.setItem('dontShowAnnouncement', 'true');
+                    }
+                });
+            }
+            
+            // Open chat button from second code
+            const openChatBtn = document.getElementById('openChatBtn');
+            if (openChatBtn) {
+                openChatBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const chatbox = document.getElementById('chatbox');
+                    if (chatbox.style.display === 'none' || chatbox.style.display === '') {
+                        chatbox.style.display = 'block';
+                        this.innerHTML = '✕';
+                        toastr.info('Chat with admin is now open', 'Chat Opened');
+                    } else {
+                        chatbox.style.display = 'none';
+                        this.innerHTML = '💬';
+                    }
+                });
+            }
+            
+            // Show announcement modal on first visit (from first code)
+            setTimeout(() => {
+                if (!localStorage.getItem('dontShowAnnouncement')) {
+                    const announcementModal = document.getElementById('announcement_modal');
+                    if (announcementModal) {
+                        openModal('announcement_modal');
+                    }
+                }
+            }, 2000);
+            
+            // Vendo selector change
+            const vendoSelector = document.getElementById('vendoSelector');
+            if (vendoSelector) {
+                vendoSelector.addEventListener('change', function() {
+                    toastr.success('Switched to ' + this.options[this.selectedIndex].text, 'Location Changed');
+                });
+            }
+            
+            // Initialize toastr
+            toastr.options = {
+                "closeButton": true,
+                "debug": false,
+                "newestOnTop": true,
+                "progressBar": true,
+                "positionClass": "toast-top-right",
+                "preventDuplicates": false,
+                "onclick": null,
+                "showDuration": "300",
+                "hideDuration": "1000",
+                "timeOut": "5000",
+                "extendedTimeOut": "1000",
+                "showEasing": "swing",
+                "hideEasing": "linear",
+                "showMethod": "fadeIn",
+                "hideMethod": "fadeOut"
+            };
+            
+            // Debug: Check if elements exist
+            console.log('WiFi Rates button exists:', !!ratesBtn);
+            console.log('WiFi Rates modal exists:', !!document.getElementById('wrmodal'));
+        });
+    </script>
+    
+    <!-- Coin synchronization script from first code -->
+    <script>
+        // Keep coin displays in sync
+        function syncCoins() {
+            const mainCoinsElement = document.getElementById('coins');
+            if (mainCoinsElement) {
+                const mainCoins = mainCoinsElement.textContent;
+                
+                const coinsBalance = document.getElementById('coins_balance');
+                if (coinsBalance) coinsBalance.textContent = mainCoins;
+                
+                const coinsMain = document.getElementById('coins_main');
+                if (coinsMain) coinsMain.textContent = mainCoins;
+            }
+        }
+        
+        // Initial sync
+        syncCoins();
+        
+        // Observe changes to the main coins element from first code
+        const coinsElement = document.getElementById('coins');
+        if (coinsElement) {
+            const observer = new MutationObserver(syncCoins);
+            observer.observe(coinsElement, { childList: true, subtree: true });
+        }
+        
+        // Fallback sync every 2 seconds from first code
+        setInterval(syncCoins, 2000);
+    </script>
+    
+</body>
+</html>
